@@ -4,7 +4,7 @@
 
 - **Scope:** The 228 compiled .uxc/.uxd UI resource and layout containers under nflasha15_unpacked/share/app/ (/usr/share/app/), the libObj.so container header and offset-table parser (0x0079d4b4..0x0079de00), WidgetLayouter/LayoutConverter entry points, and ViewSettingMenu layout bindings. Not covered: CmnViewSettingNode trees inside CautionConfig.so (separate menu-logic layer) or full Sugilite P3D/PPF GPU shader execution.
 - **Evidence span:** see record index; last reviewed 2026-12-07.
-- **Deep review:** 10 of 19 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 10 of 20 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -14,6 +14,7 @@ The evidence records are authoritative; follow the links before acting on a clai
 | Address | Entity |
 | --- | --- |
 | `0x0079d4b4` | [libObj.so .uxc/.uxd header and offset-table parser](#uxcscn-libobj-parser) |
+| `0x860810` | [libObj.so getRecord and mapped .uxc file (ILCE-7RM4A 1.13)](#uxcscn-scene-record-loader) |
 
 ## Entities
 
@@ -108,6 +109,7 @@ Current knowledge:
 - **C3500011** `OFFLINE` In QEMU (ILCE-7RM4A 1.13 shooting screen) the five DISP states rebuild the whole layer-3 widget tree from one LG_viewstlrec layout each: ST_NORMAL_WITH_INFO_LR 0x7e008026, ST_NORMAL_INFO_OFF_LR 0x7e008027, ST_NORMAL_HISTOGRAM_LR 0x7e00802a, ST_NORMAL_LEVEL_LR 0x7e008029 and ST_NORMAL_CLASSICAL_LR 0x7e008051. The 14 runtime LayoutMaster objects of the no-info state carry the 14 instance hashes of 0x7e008027 at +0x144, and runtime world positions match the expanded scenes for 63/64, 64/64, 65/66, 65/65 and 43/43 ACT_/LayoutMaster/PAS_ManageChild objects (the misses are ACT_EV_Guage). The function columns under ACT_ManageShootingInfo come from LG_master_camera pool layouts (e.g. CMN_M_REC_SHOOTING_SETTING 0x7e09c00c) and are restacked at 60 px at run time. ([E3500009](../evidence/3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md))
 - **C3500012** `OFFLINE` In QEMU (ILCE-7RM4A 1.13), libObj setters called on live HUD widgets are drawn on the next frame: Widget::setLocalPos (ACT_IconIris moved 150 px), Widget::setFilterAlpha(0) (ACT_IconShutterSpeed hidden), GEN_Label::setTextDirect and GEN_Icon::setImage. The ACT_IconExpMode controller restores its image within 30 s, and a DISP rebuild restores every default from the scene, so one-off changes to the live tree do not persist. ([E3500009](../evidence/3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md))
 - **C3500013** `OFFLINE` On ILCE-7RM4A 1.13, LG_viewstlrec::LayoutST_NORMAL_INFO_OFF_LR (vtable 0x9f70e0 in viewUnified2.so) compiles its scene 0x7e008027 into two slots: slot 32 (0x1e2228) accepts exactly the 23 class hashes the scene uses (LayoutMaster on its own branch; others Log::write and return 0) and slot 35 (0x1dfc60..0x1e013c) overrides LayoutConverter::getLayoutMasterWidgetID with a compare tree that answers for exactly the 100 instances of the expanded scene (0 hit, 8 miss). A scene node with an unknown instance or class (ACT_IconIris 0x50524953, PAS_ProtoSingleLineLabel 0x50524954, also with the record moved to the end of the file) makes the next DISP rebuild fault in im.elf at libObj.so +0x8b1610 (null listener in the notifier at +0x8b1570); a same-size in-place node edit and an unmodified reused overlay do not. ([E3500010](../evidence/3500010-uxcscn-new-hud-element-generated-layout-tables.md))
+- **C3500015** `OFFLINE` In QEMU (ILCE-7RM4A 1.13), im.elf maps each opened .uxc once as a read-only private file mapping (opened by libObj +0x86d1a4 with a relative path, then fstat and mmap PROT_READ of the file size), and libObj getRecord (+0x860810; db, resource_id, &handle) returns scene records as pointers into that mapping through the slot lookup +0x85fc5c (0x02008027 -> mapping base +0x17e4). Every DISP press and every menu exit calls LayoutGroupManager::openLayout (+0x5f9d68) for group cd53a632 and re-reads exactly one viewStlrec.uxc scene record: indices 38, 39, 42, 41 and 81 over the five DISP states. ([E3500011](../evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md))
 
 ### <a id="uxcscn-scene-body"></a>0x7e scene body section word and node header
 
@@ -154,8 +156,22 @@ Current knowledge:
 
 - **C3500013** `OFFLINE` On ILCE-7RM4A 1.13, LG_viewstlrec::LayoutST_NORMAL_INFO_OFF_LR (vtable 0x9f70e0 in viewUnified2.so) compiles its scene 0x7e008027 into two slots: slot 32 (0x1e2228) accepts exactly the 23 class hashes the scene uses (LayoutMaster on its own branch; others Log::write and return 0) and slot 35 (0x1dfc60..0x1e013c) overrides LayoutConverter::getLayoutMasterWidgetID with a compare tree that answers for exactly the 100 instances of the expanded scene (0 hit, 8 miss). A scene node with an unknown instance or class (ACT_IconIris 0x50524953, PAS_ProtoSingleLineLabel 0x50524954, also with the record moved to the end of the file) makes the next DISP rebuild fault in im.elf at libObj.so +0x8b1610 (null listener in the notifier at +0x8b1570); a same-size in-place node edit and an unmodified reused overlay do not. ([E3500010](../evidence/3500010-uxcscn-new-hud-element-generated-layout-tables.md))
 - **C3500014** `OFFLINE` In QEMU (ILCE-7RM4A 1.13), a new HUD element is built and drawn by the firmware when three local overlay changes are combined: a PAS_ProtoSingleLineLabel node (class 0x2ba9f9bb, instance 0x50524954, text property 0xc83001e1 "PRISM TEST", position 230,210, size 180x60) appended to 0x7e008027, and viewUnified2 slots 35 and 32 of ST_NORMAL_INFO_OFF_LR rewritten in place as table searches with the new instance (-> root 0x984516c0) and class added (125 and 224 Unicorn probes equal to the original). The label appears in the no-display-info state, is rebuilt after a full five-state DISP cycle, and is live in the widget tree at (230,210) 180x60, with no exception in the run. ([E3500010](../evidence/3500010-uxcscn-new-hud-element-generated-layout-tables.md))
+- **C3500016** `OFFLINE` In QEMU (ILCE-7RM4A 1.13) with an unmodified /usr partition, the E3500010 element is built and drawn when getRecord's result for 0x02008027 is replaced at +0x860890 by a copy of the grown record held in a dlopen'ed probe library's data page (outside every .uxc mapping) and viewUnified2 slots 35 and 32 are rewritten in memory: PRISM TEST appears in the no-display-info state and is live at (230,210) 180x60. Turning the substitution off removes it at the next DISP cycle, with no exception. The substitution with the original slots faults at libObj +0x8b1610, as with the grown file. ([E3500011](../evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md))
 
-## Record index (19 files)
+### <a id="uxcscn-scene-record-loader"></a>libObj.so getRecord and mapped .uxc file (ILCE-7RM4A 1.13)
+
+`uxcscn.scene-record-loader` | module | address `0x860810`
+
+ILCE-7RM4A 1.13 libObj.so (a73444c6...) resource path for scene records: getRecord(db, resource_id, &handle) at +0x860810 resolves the container (+0x860708) and the slot (+0x85fc5c, copy of the ILCE-6400 0x0079d5a4) and returns a pointer into the read-only private mmap of the .uxc made by +0x86d1a4 (open, fstat, mmap PROT_READ). LayoutGroupManager::openLayout (+0x5f9d68) re-reads the scene record on every DISP.
+
+Aliases: `getRecord`, `0x860810`, `0x85fc5c`, `0x86d1a4`, `0x86b89e`, `LayoutGroupManager::openLayout`, `0x5f9d68`
+
+Current knowledge:
+
+- **C3500015** `OFFLINE` In QEMU (ILCE-7RM4A 1.13), im.elf maps each opened .uxc once as a read-only private file mapping (opened by libObj +0x86d1a4 with a relative path, then fstat and mmap PROT_READ of the file size), and libObj getRecord (+0x860810; db, resource_id, &handle) returns scene records as pointers into that mapping through the slot lookup +0x85fc5c (0x02008027 -> mapping base +0x17e4). Every DISP press and every menu exit calls LayoutGroupManager::openLayout (+0x5f9d68) for group cd53a632 and re-reads exactly one viewStlrec.uxc scene record: indices 38, 39, 42, 41 and 81 over the five DISP states. ([E3500011](../evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md))
+- **C3500016** `OFFLINE` In QEMU (ILCE-7RM4A 1.13) with an unmodified /usr partition, the E3500010 element is built and drawn when getRecord's result for 0x02008027 is replaced at +0x860890 by a copy of the grown record held in a dlopen'ed probe library's data page (outside every .uxc mapping) and viewUnified2 slots 35 and 32 are rewritten in memory: PRISM TEST appears in the no-display-info state and is live at (230,210) 180x60. Turning the substitution off removes it at the next DISP cycle, with no exception. The substitution with the original slots faults at libObj +0x8b1610, as with the grown file. ([E3500011](../evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md))
+
+## Record index (20 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -175,6 +191,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E3500008](../evidence/3500008-uxcscn-x1c-uxd-flags-and-pixel-formats.md) | 2026-12-15 | X1C `uxd\x07` 20-byte descriptor `flags` bitfields, codec dispatch, and pixel-format tables |  |  |
 | [E3500009](../evidence/3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md) | 2026-12-24 | Scene class and property names, the parent link, LayoutMaster expansion, and the shooting HUD checked in QEMU |  |  |
 | [E3500010](../evidence/3500010-uxcscn-new-hud-element-generated-layout-tables.md) | 2026-12-24 | A new HUD element in QEMU: scene node plus the generated layout's class and instance tables |  |  |
+| [E3500011](../evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md) | 2026-12-24 | Scene record load path in libObj, and a new HUD element added at runtime with stock flash |  |  |
 | [E8534](../evidence/8534-libobj-o1b-widgetlayouter-open.md) | 2026-12-01 | libObj.so O1B `WidgetLayouter::open*`/`switch*` layout-request wrappers | yes | odd = Thumb) equal the shard sizes exactly, so the shard was not corrected. |
 | [E8536](../evidence/8536-libobj-o1b-widgetlayouter-register.md) | 2026-12-01 | libObj.so shard O1B: WidgetLayouter registration, the layout/animation converter paths | yes |  |
 | [E9572](../evidence/9572-uxcscn-movie-scene-record-locations.md) |  | Movie UI scene record locations in three X2C containers | yes |  |

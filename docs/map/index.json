@@ -10796,7 +10796,8 @@
         "C3500010",
         "C3500011",
         "C3500012",
-        "C3500013"
+        "C3500013",
+        "C3500015"
       ],
       "inactive_claims": []
     },
@@ -10859,7 +10860,29 @@
       "anchor": "uxcscn.md#uxcscn-generated-layout-tables",
       "active_claims": [
         "C3500013",
-        "C3500014"
+        "C3500014",
+        "C3500016"
+      ],
+      "inactive_claims": []
+    },
+    "uxcscn.scene-record-loader": {
+      "area": "uxcscn",
+      "name": "libObj.so getRecord and mapped .uxc file (ILCE-7RM4A 1.13)",
+      "kind": "module",
+      "address": "0x860810",
+      "aliases": [
+        "getRecord",
+        "0x860810",
+        "0x85fc5c",
+        "0x86d1a4",
+        "0x86b89e",
+        "LayoutGroupManager::openLayout",
+        "0x5f9d68"
+      ],
+      "anchor": "uxcscn.md#uxcscn-scene-record-loader",
+      "active_claims": [
+        "C3500015",
+        "C3500016"
       ],
       "inactive_claims": []
     },
@@ -11543,6 +11566,7 @@
     "0x63c01ad4": "img.photometric-magnitude",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
+    "0x860810": "uxcscn.scene-record-loader",
     "0xF1000000": "dev.gpes-bar",
     "0xF1040000": "cpmap.peri-res-link",
     "0xF1388000": "cpmap.scu",
@@ -41837,6 +41861,22 @@
         "status": "verified-offline"
       }
     ],
+    "E3500011": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500015",
+        "file": "3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500016",
+        "file": "3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3600001": [
       {
         "area": "vcdcodec",
@@ -70803,6 +70843,9 @@
       "uxcscn"
     ],
     "3500010-uxcscn-new-hud-element-generated-layout-tables.md": [
+      "uxcscn"
+    ],
+    "3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md": [
       "uxcscn"
     ],
     "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md": [

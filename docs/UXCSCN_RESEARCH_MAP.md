@@ -24,6 +24,7 @@ This page is the working map of the **228** `.uxc` / `.uxd` UI container files u
 - [E3500006](evidence/3500006-uxcscn-x2c-movie-rec-display-scene-records.md) — original-code mode-0 lookup for five X2C recording-display scenes (`viewStlrec`, `viewMoviePb`, `viewPictureProfile`, `viewCustomZebra`, `viewFocusMagnification`) and `ViewStlrecToInstance`.
 - [E3500009](evidence/3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md) — class hash, property ID and layout ID names from the converter registrations (100 % of ILCE-7RM4A and ILCE-6400 nodes), the third node word as parent instance, `LayoutMaster` expansion, and the ILCE-7RM4A DISP states checked against the live widget tree in QEMU.
 - [E3500010](evidence/3500010-uxcscn-new-hud-element-generated-layout-tables.md) — a new HUD element (`PAS_ProtoSingleLineLabel` "PRISM TEST") built and drawn by the ILCE-7RM4A firmware in QEMU; each generated layout class compiles its scene's class list (vtable slot 32) and instance → `LayoutMaster` table (slot 35, `getLayoutMasterWidgetID`), so a new node also needs both.
+- [E3500011](evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md) — the ILCE-7RM4A scene record load path in `libObj.so` (`getRecord` `+0x860810` returns pointers into a read-only `mmap` of the `.uxc`; every DISP re-reads the record), and the E3500010 element added in QEMU with stock flash by substituting the `getRecord` result and rewriting slots 32/35 in memory.
 
 ## 2. Commands
 

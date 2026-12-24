@@ -33,6 +33,7 @@ records = [
   "E3500008",
   "E3500009",
   "E3500010",
+  "E3500011",
 ]
 deep_reviewed = [
   "E0511",
@@ -453,3 +454,43 @@ added (125 and 224 Unicorn probes equal to the original). The label appears in t
 no-display-info state, is rebuilt after a full five-state DISP cycle, and is live
 in the widget tree at (230,210) 180x60, with no exception in the run."""
 evidence = ["E3500010"]
+
+[[entity]]
+id = "uxcscn.scene-record-loader"
+kind = "module"
+name = "libObj.so getRecord and mapped .uxc file (ILCE-7RM4A 1.13)"
+address = "0x860810"
+aliases = ["getRecord", "0x860810", "0x85fc5c", "0x86d1a4", "0x86b89e", "LayoutGroupManager::openLayout", "0x5f9d68"]
+summary = """ILCE-7RM4A 1.13 libObj.so (a73444c6...) resource path for scene records:
+getRecord(db, resource_id, &handle) at +0x860810 resolves the container (+0x860708)
+and the slot (+0x85fc5c, copy of the ILCE-6400 0x0079d5a4) and returns a pointer into
+the read-only private mmap of the .uxc made by +0x86d1a4 (open, fstat, mmap PROT_READ).
+LayoutGroupManager::openLayout (+0x5f9d68) re-reads the scene record on every DISP."""
+
+[[claim]]
+id = "C3500015"
+entities = ["uxcscn.scene-record-loader", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13), im.elf maps each opened .uxc once as a
+read-only private file mapping (opened by libObj +0x86d1a4 with a relative path,
+then fstat and mmap PROT_READ of the file size), and libObj getRecord (+0x860810;
+db, resource_id, &handle) returns scene records as pointers into that mapping
+through the slot lookup +0x85fc5c (0x02008027 -> mapping base +0x17e4). Every
+DISP press and every menu exit calls LayoutGroupManager::openLayout (+0x5f9d68)
+for group cd53a632 and re-reads exactly one viewStlrec.uxc scene record: indices
+38, 39, 42, 41 and 81 over the five DISP states."""
+evidence = ["E3500011"]
+
+[[claim]]
+id = "C3500016"
+entities = ["uxcscn.scene-record-loader", "uxcscn.generated-layout-tables"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13) with an unmodified /usr partition, the
+E3500010 element is built and drawn when getRecord's result for 0x02008027 is
+replaced at +0x860890 by a copy of the grown record held in a dlopen'ed probe
+library's data page (outside every .uxc mapping) and viewUnified2 slots 35 and 32
+are rewritten in memory: PRISM TEST appears in the no-display-info state and is
+live at (230,210) 180x60. Turning the substitution off removes it at the next DISP
+cycle, with no exception. The substitution with the original slots faults at
+libObj +0x8b1610, as with the grown file."""
+evidence = ["E3500011"]
