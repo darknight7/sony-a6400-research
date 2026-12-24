@@ -32,6 +32,7 @@ records = [
   "E3500007",
   "E3500008",
   "E3500009",
+  "E3500010",
 ]
 deep_reviewed = [
   "E0511",
@@ -411,3 +412,44 @@ and GEN_Icon::setImage. The ACT_IconExpMode controller restores its image within
 changes to the live tree do not persist."""
 evidence = ["E3500009"]
 
+[[entity]]
+id = "uxcscn.generated-layout-tables"
+kind = "module"
+name = "Generated LG_<group>::Layout<NAME> class check and instance table"
+aliases = ["getLayoutMasterWidgetID", "LayoutST_NORMAL_INFO_OFF_LR", "0x1dfc60", "0x1e2228", "0x984516c0"]
+summary = """Per-layout C++ classes in viewUnified2.so carry compiled copies of their scene:
+vtable slot 32 accepts only the class hashes the scene uses (else Log::write, return 0)
+and slot 35 overrides LayoutConverter::getLayoutMasterWidgetID with an instance-hash ->
+LayoutMaster (root 0x984516c0) table (0 hit, 8 miss)."""
+
+[[claim]]
+id = "C3500013"
+entities = ["uxcscn.generated-layout-tables", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """On ILCE-7RM4A 1.13, LG_viewstlrec::LayoutST_NORMAL_INFO_OFF_LR (vtable
+0x9f70e0 in viewUnified2.so) compiles its scene 0x7e008027 into two slots: slot
+32 (0x1e2228) accepts exactly the 23 class hashes the scene uses (LayoutMaster
+on its own branch; others Log::write and return 0) and slot 35 (0x1dfc60..0x1e013c)
+overrides LayoutConverter::getLayoutMasterWidgetID with a compare tree that
+answers for exactly the 100 instances of the expanded scene (0 hit, 8 miss). A
+scene node with an unknown instance or class (ACT_IconIris 0x50524953,
+PAS_ProtoSingleLineLabel 0x50524954, also with the record moved to the end of
+the file) makes the next DISP rebuild fault in im.elf at libObj.so +0x8b1610 (null
+listener in the notifier at +0x8b1570); a same-size in-place node edit and an
+unmodified reused overlay do not."""
+evidence = ["E3500010"]
+
+[[claim]]
+id = "C3500014"
+entities = ["uxcscn.generated-layout-tables", "uxcscn.scene-body"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13), a new HUD element is built and drawn by the
+firmware when three local overlay changes are combined: a
+PAS_ProtoSingleLineLabel node (class 0x2ba9f9bb, instance 0x50524954, text
+property 0xc83001e1 "PRISM TEST", position 230,210, size 180x60) appended to
+0x7e008027, and viewUnified2 slots 35 and 32 of ST_NORMAL_INFO_OFF_LR rewritten
+in place as table searches with the new instance (-> root 0x984516c0) and class
+added (125 and 224 Unicorn probes equal to the original). The label appears in the
+no-display-info state, is rebuilt after a full five-state DISP cycle, and is live
+in the widget tree at (230,210) 180x60, with no exception in the run."""
+evidence = ["E3500010"]

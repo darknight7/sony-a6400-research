@@ -10795,7 +10795,8 @@
         "C3500006",
         "C3500010",
         "C3500011",
-        "C3500012"
+        "C3500012",
+        "C3500013"
       ],
       "inactive_claims": []
     },
@@ -10818,7 +10819,8 @@
         "UXC13",
         "UXC17",
         "C3500009",
-        "C3500010"
+        "C3500010",
+        "C3500014"
       ],
       "inactive_claims": []
     },
@@ -10839,6 +10841,25 @@
       "active_claims": [
         "C3500009",
         "C3500011"
+      ],
+      "inactive_claims": []
+    },
+    "uxcscn.generated-layout-tables": {
+      "area": "uxcscn",
+      "name": "Generated LG_<group>::Layout<NAME> class check and instance table",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "getLayoutMasterWidgetID",
+        "LayoutST_NORMAL_INFO_OFF_LR",
+        "0x1dfc60",
+        "0x1e2228",
+        "0x984516c0"
+      ],
+      "anchor": "uxcscn.md#uxcscn-generated-layout-tables",
+      "active_claims": [
+        "C3500013",
+        "C3500014"
       ],
       "inactive_claims": []
     },
@@ -41800,6 +41821,22 @@
         "status": "verified-offline"
       }
     ],
+    "E3500010": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500013",
+        "file": "3500010-uxcscn-new-hud-element-generated-layout-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500014",
+        "file": "3500010-uxcscn-new-hud-element-generated-layout-tables.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3600001": [
       {
         "area": "vcdcodec",
@@ -70763,6 +70800,9 @@
       "uxcscn"
     ],
     "3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md": [
+      "uxcscn"
+    ],
+    "3500010-uxcscn-new-hud-element-generated-layout-tables.md": [
       "uxcscn"
     ],
     "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md": [
