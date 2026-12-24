@@ -27,6 +27,7 @@ This page is the working map of the **228** `.uxc` / `.uxd` UI container files u
 - [E3500011](evidence/3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md) — the ILCE-7RM4A scene record load path in `libObj.so` (`getRecord` `+0x860810` returns pointers into a read-only `mmap` of the `.uxc`; every DISP re-reads the record), and the E3500010 element added in QEMU with stock flash by substituting the `getRecord` result and rewriting slots 32/35 in memory.
 - [E3500012](evidence/3500012-uxcscn-hud-element-as-smod-v2-mod.md) — the E3500010 element as a Mod Loader v2 (SMOD v2) mod in QEMU with stock flash: entry hooks on `getRecord` (grown record built at runtime from the stock one) and on slot 32, switched ON and OFF from the Mods menu; slot 35 turns out not to be needed.
 - [E3500013](evidence/3500013-uxcscn-hud-mod-getrecord-cost-and-record-buffer-lifetime.md) — the mod's `getRecord` hook costs 5 instructions per call (about 450 calls per DISP press, about 10⁻⁵ of `im.elf`); watchpoints show the grown record is read only while a layout is built, and the mod now keeps it in a read-only tmpfs file mapping that survives reloads.
+- [E3500014](evidence/3500014-uxcscn-hud-mod-single-record-mapping-and-toggle-time-scan.md) — the mod keeps a single read-only mapping of the grown record per `im.elf` lifetime (reused across OFF/ON, reload requests and file deletion); the `/proc/self/maps` scan runs at the menu toggle, leaving 0.06–0.10 ms in the layout build; camera cost bounded at about 46 µs per DISP press.
 
 ## 2. Commands
 

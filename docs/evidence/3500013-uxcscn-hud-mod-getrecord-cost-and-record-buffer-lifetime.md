@@ -95,6 +95,8 @@ This record measures the first limit, checks the second with access watchpoints,
 
 ## Not answered here
 
+> **Update (E3500014):** the mod now keeps one mapping per process: the extra mapping per ON is gone, and the scan that finds the existing mapping runs at the menu toggle. E3500014 also gives a cost bound for the camera.
+
 - Cycle cost on the camera, and the cost of the first-call build on a cold cache.
 - Reload outside the menu. Every reload path in the loader runs from menu hooks; a future path elsewhere was not tested.
 - One read-only mapping is added per ON and is never unmapped: 4 KiB of address space, no new pages. Whether that matters after very many toggles was not tested.

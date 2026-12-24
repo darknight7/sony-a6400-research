@@ -36,6 +36,7 @@ records = [
   "E3500011",
   "E3500012",
   "E3500013",
+  "E3500014",
 ]
 deep_reviewed = [
   "E0511",
@@ -529,3 +530,19 @@ so the core's bss zeroing at a menu-time reload did not hit a record in use; v2
 returns a read-only tmpfs file mapping instead, reused unchanged across OFF/ON and a
 reload request, with the label drawn each time."""
 evidence = ["E3500013"]
+
+[[claim]]
+id = "C3500019"
+entities = ["uxcscn.scene-record-loader"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13), HUD Test Label v4 keeps exactly one read-only
+mapping of its grown record for the life of im.elf: on() lists existing r--s
+mappings of /tmp_bt/mods/hud_test_label.rec (also "(deleted)") in /proc/self/maps
+and the build reuses the one holding the same bytes. After the first ON, three
+OFF/ON cycles, a reload request and deletion of the file plus OFF/ON, im.elf had one
+mapping at the same address and the label was live each time, with no exception.
+The scan (786 maps lines, 5.2-6.3 ms guest time) runs at the menu toggle; the
+first getRecord build after ON costs 0.06-0.10 ms (v3, scanning in the build:
+1.5-6 ms). The per-call hook cost stays +5 instructions. The camera cost is a bound
+(about 46 us per DISP press at about 520 MHz), not a measurement."""
+evidence = ["E3500014"]
