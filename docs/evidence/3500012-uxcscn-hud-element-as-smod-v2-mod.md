@@ -76,6 +76,8 @@ The mod therefore carries only its own node bytes, not a copy of the firmware re
 
 ## Not answered here
 
+> **Update (E3500013):** the cost of the `getRecord` hook is measured there, and the reload question is checked with watchpoints. The mod now keeps the grown record in a read-only file mapping instead of the bss.
+
 - The mod on a camera. The hook targets and the reference layout are the 1.13 ones, and nothing here was run on hardware.
 - The cost of the `getRecord` hook. It adds a call and a compare to every record read, and the call rate was not measured.
 - What happens to the drawn layout when the core reloads the mod while it is OFF. The bss buffer is zeroed and rebuilt at the same address, but a layout built from it is torn down before that only if a DISP change or menu exit has happened since OFF.

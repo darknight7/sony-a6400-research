@@ -35,6 +35,7 @@ records = [
   "E3500010",
   "E3500011",
   "E3500012",
+  "E3500013",
 ]
 deep_reviewed = [
   "E0511",
@@ -512,3 +513,19 @@ it at the next rebuild and a second ON restores it, with no exception. Slot 35
 that hook; without the slot-32 hook the layout is not built after a menu exit (the
 menu stays drawn), so slot 32 is the required one. Not run on hardware."""
 evidence = ["E3500012"]
+
+[[claim]]
+id = "C3500018"
+entities = ["uxcscn.scene-record-loader"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13), im.elf calls libObj getRecord about 430-480 times
+per DISP press, about 370 times per menu open or exit and about 1.25 times per idle
+second; the HUD Test Label v2 hook adds 5 instructions to each non-scene call
+(Unicorn; 13 in the E3500012 build), about 1e-5 of im.elf's instructions over a
+DISP press at icount shift=0. Access watchpoints on the grown record show the
+firmware reads it only while a layout is built right after getRecord, never while
+the label is shown or the menu is open (the shooting layout is gone in the menu),
+so the core's bss zeroing at a menu-time reload did not hit a record in use; v2
+returns a read-only tmpfs file mapping instead, reused unchanged across OFF/ON and a
+reload request, with the label drawn each time."""
+evidence = ["E3500013"]
