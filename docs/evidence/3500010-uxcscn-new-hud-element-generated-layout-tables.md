@@ -42,6 +42,8 @@
 
 ## Answer
 
+> **Update (E3500012):** only the slot-32 class check turned out to be required. The slot-35 table is never asked about the new instance, and the element works without changing it.
+
 [I] An element is **new** when it has a new scene node. Such a node is accepted only if the generated layout class of its scene also knows it, in two places:
 - its class, through the slot-32 class check;
 - its instance, through the slot-35 instance-to-`LayoutMaster` table.

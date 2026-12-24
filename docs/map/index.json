@@ -10861,7 +10861,8 @@
       "active_claims": [
         "C3500013",
         "C3500014",
-        "C3500016"
+        "C3500016",
+        "C3500017"
       ],
       "inactive_claims": []
     },
@@ -10882,7 +10883,8 @@
       "anchor": "uxcscn.md#uxcscn-scene-record-loader",
       "active_claims": [
         "C3500015",
-        "C3500016"
+        "C3500016",
+        "C3500017"
       ],
       "inactive_claims": []
     },
@@ -41877,6 +41879,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3500012": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500017",
+        "file": "3500012-uxcscn-hud-element-as-smod-v2-mod.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3600001": [
       {
         "area": "vcdcodec",
@@ -70846,6 +70857,9 @@
       "uxcscn"
     ],
     "3500011-uxcscn-scene-record-load-path-and-runtime-substitution.md": [
+      "uxcscn"
+    ],
+    "3500012-uxcscn-hud-element-as-smod-v2-mod.md": [
       "uxcscn"
     ],
     "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md": [
