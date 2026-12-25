@@ -10,6 +10,7 @@ av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail 
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 records = [
+  "E2000002",
   "E2000001",
   "E0898:a6400",
   "E0897:a6400",
@@ -6702,10 +6703,31 @@ status = "verified-offline"
 text = """On ILCE-7RM4A 1.13 the SDEV block behind the 640 x 426 W2 frame (registers 0xF3021540..+0x44, setters SDEV_SetClampOffset_lower 0x63B7B7C4 and SDEV_SetSdevParam_lower 0x63B7B810, consumer Astra subject detection) applies a four-phase 14-bit black clamp, four WB gains (unit 0x100), an AE gain, a gamma mode and a signed 8-bit RGB-to-YC matrix. In QEMU live view the firmware writes clamp 512 on all phases, gamma mode 0 and the matrix [19 38 7; -11 -21 32; 32 -27 -5], which is BT.601 in Q6: the stock W2 frame is YCbCr, not Bayer."""
 evidence = ["E2000001"]
 
+[[claim]]
+id = "C2000004"
+entities = ["img.raw-indicators", "img.rcraw"]
+status = "verified-offline"
+text = """On ILCE-7RM4A 1.13 live view (QEMU, stock firmware) every FOPD cycle writes a 352 x 240 x 2-byte RCRAW frame (0x29400 bytes, from a 2112 x 1584 input with step 2,2) through AIF W0 into one of two buffers at 0xFE413E80 and 0xFE442E80, recorded in the IDT word RAM (0xF30317C0 = 0xFE413E80, 0xF30317C8 = 0x016000F0). The pair is DMM unit 0x80020500 (0x5E000 bytes under root 0xC), which av-cam maps one-to-one, so av-cam code can read the frame. The RCRAW parameters (register sets at 0xF3020D40/E40/F40/0724) are step 2,2, add 3,3, shift 2 and a level of 0x480 = 9 x 512 / 4: each sample is a 3 x 3 same-color sum of raw sensor values shifted by 2, before black subtraction and WB."""
+evidence = ["E2000002"]
+
+[[claim]]
+id = "C2000005"
+entities = ["img.raw-indicators", "img.ydet-histogram"]
+status = "verified-offline"
+text = """The CamCore setter classes of ILCE-7RM4A 1.13 order the main pipeline as Head (OPB, PGA, SHD, WB, ...), Sig (ItpBayer, Wb), Nr, Arc/Rdc and Dev (Gam, Lm, Lut, Yc, Ydet, ...): white balance is applied in Head on Bayer data and YDET sits in Dev. YDET registers 0xF3015800..+0x54 follow the CUS_YDET_PASS_* debug table (ON, CLR, INSEL, RGB, XSD_HD, LOG_ON, OFFSET, GAIN, LPF_ON, SKIP_MODE, MODE, FLD, window); in QEMU live view they hold ON 1, INSEL 3, RGB 0, LOG_ON 0, GAIN 8, LPF 1, SKIP 5, MODE 2 and a 1344 x 1242 window."""
+evidence = ["E2000002"]
+
+[[claim]]
+id = "C2000006"
+entities = ["img.raw-indicators"]
+status = "inference"
+text = """A hand-encoded A32 RGGB 256-bin histogram loop, checked against a reference in Unicorn on a 352 x 240 frame, executes 5.00 instructions per pixel; at 1.5-3 cycles per instruction on the 520 MHz Cortex-A5 that is 1.2-2.4 ms per RCRAW frame, 1.2-2.4 % of one core at 10 Hz. Statistics from the RCRAW frame in an av-cam hook are therefore the most promising route to per-channel RAW indicators; the known-transform route gives a luminance indicator only."""
+evidence = ["E2000002"]
+
 [[frontier]]
 id = "F2000001"
 title = "RAW-based histogram and clip monitor on ILCE-7RM4A"
 state = "open"
 entities = ["img.raw-indicators"]
-evidence = ["E2000001"]
-next = "Desk: decode the NSX_OPD CC/EC RAW block statistics (per-channel sums, saturation counts) and the 0x29400-byte W0 output; test in Unicorn/QEMU whether SDEV accepts an identity matrix and unity WB and what Astra does with it. Camera (owner go-ahead per probe): P1/P2 register pages during live view."
+evidence = ["E2000001", "E2000002"]
+next = "Desk: identify the remaining RCRAW words and the output CFA order, find the W0 completion callback as a hook point, prove an av-cam statistics hook in Unicorn. Camera (owner go-ahead per probe): AIF0 W0/W2 and IDT pages in stills live view; frame sampling only through a test mod."
