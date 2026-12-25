@@ -13,6 +13,8 @@ E2000002 rated statistics from the RCRAW W0 frame as the most promising route to
 
 Run `gf7` counted breakpoint hits for 60 s in stills live view, using `rsp_hitcount`, which only reads [C]:
 
+> **Correction (E2000004).** The `tid` values below are gdb-stub thread ids, which in QEMU are CPU cores, not RTOS tasks. `store_opd` runs on one task (the same stack, `sp` `0x60941DC8` / `0x60933DC8`) that migrates between CPUs. Read "tid 01" / "tid 04" as "the CPU it ran on in that sample". The cycle order is unaffected. The cycle length is not: the exact count in E2000004 is four VD frames per kick, not five (the counts here were limited by a hit cap). E2000004 also replaces the instruction-patch install of section 2 with a pointer hook for any hardware use.
+
 | Site | Address | Hits | Task |
 | --- | --- | --- | --- |
 | `store_opd` (`store_opd_s` / `store_opd_e` / `notify_opd_e`) | `0x638276D8` | 40 (hit cap, reached at 57.5 s) | tid 04, once per VD frame |

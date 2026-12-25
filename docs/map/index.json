@@ -28874,6 +28874,14 @@
         "file": "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md"
       }
     ],
+    "E2000004": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "frontier",
+        "id": "F2000001",
+        "file": "2000004-ilce-7rm4a-rcraw-phase1-pointer-hook-and-cadence-counter.md"
+      }
+    ],
     "E2001": [
       {
         "area": "imaging-pipeline",
@@ -67805,6 +67813,9 @@
       "imaging-pipeline"
     ],
     "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md": [
+      "imaging-pipeline"
+    ],
+    "2000004-ilce-7rm4a-rcraw-phase1-pointer-hook-and-cadence-counter.md": [
       "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [
