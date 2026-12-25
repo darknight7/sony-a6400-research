@@ -45,7 +45,30 @@ Every cycle follows the same order: OPD out, YC calc, ..., Astra, `S_SetFOPD`, O
 - Descriptor `+0x41` is 1, so the alternative `debug_out_phy_addr` write (`0xF30317CC/D0`) is skipped on this path [S][C].
 - `S_SetFOPD`'s frame contains 640/426 and 1280/852 halfword pairs, consistent with 640 x 426 and a 1280-byte stride [C].
 
-So in QEMU's live view the firmware programs a 640 x 426 two-byte-per-pixel SDEV/Astra transfer on AIF0 W2 every FOPD cycle, without any mod [C]. QEMU does not emulate the pixel data. Two bytes per pixel fit both a 16-bit Bayer sample and YCbCr 4:2:2, so the format is open [O]. Also open [O]: whether the hardware frame is taken before black level and WB, and the destination address.
+So in QEMU's live view the firmware programs a 640 x 426 two-byte-per-pixel SDEV/Astra transfer on AIF0 W2 every FOPD cycle, without any mod [C]. QEMU does not emulate the pixel data. Two bytes per pixel fit both a 16-bit Bayer sample and YCbCr 4:2:2, so the format is open [O]. Also open [O]: whether the hardware frame is taken before black level and WB, and the destination address. Section 2a settles the format.
+
+## 2a. The SDEV output is YCbCr, not Bayer
+
+The SDEV block that feeds W2 develops its own small image for subject detection. Its parameter setter `SDEV_SetSdevParam_lower` (`0x63B7B810`, error strings `wb`, `ae`, `gamma`, `yc`) and `SDEV_SetClampOffset_lower` (`0x63B7B7C4`) end in field writers for a register block at `0xF3021540` [S]:
+
+| Offset | Fields | Stage |
+| --- | --- | --- |
+| `+0x0C`–`+0x14` | enable bit, four 14-bit values | black clamp per CFA phase |
+| `+0x18`–`+0x20` | enable bit, four 11-bit gains | white balance |
+| `+0x24` | enable bit, 16-bit gain | AE gain |
+| `+0x28` | enable bit, 4-bit mode, 2-bit field | gamma |
+| `+0x30`–`+0x44` | nine signed 8-bit coefficients | RGB to YC matrix |
+
+Its consumer is Astra, the face and subject detection (`[Astra] StartAll fc_pic[VGA]`, `FW: Face Detect Flow:SDV and FOPD`) [S].
+
+**QEMU run `gf3`** (stock firmware, live view, one breakpoint on each store instruction, 6 hits each in 120 s) [C]:
+- clamp: enabled, 512 (`0x200`) on all four phases, the 14-bit black level;
+- WB: enabled, gains `0x189`, `0x100`, `0x100`, `0x155`, so the unit is `0x100`. QEMU's AWB state is not a camera value;
+- AE gain: enabled, `0x100`;
+- gamma: enabled, mode 0;
+- YC: `[19 38 7; -11 -21 32; 32 -27 -5]`, which is the BT.601 RGB to YCbCr matrix in Q6 exactly (0.299, 0.587, 0.114 / -0.169, -0.331, 0.5 / 0.5, -0.419, -0.081, times 64).
+
+The W2 frame is therefore an 8-bit YCbCr image after SDEV's own clamp, WB, gain and gamma. Two bytes per pixel means 4:2:2 [I]. It is not Bayer, and section 4's direct per-channel route does not exist with the stock settings. SDEV's input is 14-bit sensor data with four CFA phases, reduced by the `rc_in` / `rc_target` resize before the block [S][I].
 
 ## 3. Hypothesis 1: a known display transform
 
@@ -71,7 +94,9 @@ A log curve written into these knots is accurate to about 0.01 EV above 1/32 of 
 
 ## 4. Hypothesis 2: statistics computed upstream
 
-**Data.** The 640 x 426 x 2-byte SDEV/Astra frame (section 2) is the candidate. If it is Bayer before WB, each 2 x 2 quad gives R, G1, G2, B sensor values for a 160 x 106 to 320 x 213 per-channel histogram and clip map [I]. If it is YCbCr, this route gives only another processed signal [I]. The pixel format is the first thing a camera probe must settle (section 6).
+**Data.** With stock settings the 640 x 426 W2 frame is YCbCr (section 2a), so it gives only another processed signal [C][I]. Two variants remain [I]:
+- **Reprogram SDEV:** unity WB, gamma off or a known mode, and an identity matrix (`[64 0 0; 0 64 0; 0 0 64]` in Q6) would carry R, G and B in the Y, Cb and Cr slots. G would be at full horizontal resolution, R and B at half resolution because of 4:2:2. The picture would be clamped, linear sensor RGB after resize, which is enough for per-channel histograms and clip counts. The cost: Astra receives that frame, so face, eye and subject detection would break while it is on, unless the change is limited to alternate frames. Whether the hardware accepts these values is open [O].
+- **Hardware RAW statistics:** the NSX_OPD CC/EC blocks fed by RCRAW (section 1) sum RAW values per block for AE and AWB. If they also count saturated pixels per channel, they give clip indicators at no CPU cost, at block resolution. Their layout is open [O].
 
 **Path to the HUD.** LCC1 already runs Thumb code inside the av-cam RTOS (free tail RAM, no syscalls) and exchanges data with `im.elf` through a 16 KiB shared block (E0894 section 5, notes of 2026-12-08). A hook after the W2 frame completes could build the statistics in av-cam and publish them in such a block, without copying the frame. That is 3 x 256 bins plus clip counts, about 3 KiB. The HUD kit (E3500015) would draw them from `im.elf` [I]. Linux `/dev/mem` reads of the DRAM frame are forbidden by policy and are not a path [S].
 
@@ -84,13 +109,13 @@ A log curve written into these knots is accurate to about 0.01 EV above 1/32 of 
 
 A 10 Hz refresh is enough for a histogram. The 7RM4A has not been measured. The av-cam core that would run the hook and its real-time margin are open [O]. A RAW zebra cannot use the VPH zebra: it would be a clip overlay at FOPD resolution drawn by the HUD side, and its drawing cost is not estimated [O].
 
-**Verdict.** This is the better route for a per-channel histogram, a clipping monitor and a B&W-compatible display, provided the W2 frame is Bayer before WB. The extra CPU is small with subsampling.
+**Verdict.** The stock W2 frame cannot feed a RAW per-channel monitor. Either SDEV is reprogrammed, at the cost of subject detection, or a per-channel RAW monitor needs the OPD block statistics or another source. The cost table above applies to any 640 x 426 frame.
 
 ## 5. Recommendation
 
-1. Settle the W2 frame format and timing with read-only probes (section 6) before writing a mod.
-2. If the frame is Bayer: build an av-cam hook that computes per-channel 256-bin histograms and clip counts, and publishes them to `im.elf`. Have the HUD kit draw the "R/G/B" clip indicators (E3500015 already blinks labels at a threshold) and a histogram. Add a clip overlay as a second step.
-3. Keep hypothesis 1 as the fallback, or as a complement (a B&W or flat preview), after the WB stage is mapped.
+1. At the desk: decode the NSX_OPD CC/EC RAW block statistics (layout, per-channel sums, any saturation counts) and the W0 output (`0x29400` bytes). Both are zero-cost candidates.
+2. At the desk: check in Unicorn and QEMU whether the SDEV writers accept an identity matrix and unity WB, and what Astra does with such a frame.
+3. Keep hypothesis 1 for a luminance indicator and a B&W or flat preview, after the main pipeline's WB stage is mapped.
 
 ## 6. Read-only camera probes (each needs the owner's separate go-ahead)
 
@@ -98,7 +123,7 @@ A 10 Hz refresh is enough for a histogram. The 7RM4A has not been measured. The 
 | --- | --- | --- | --- |
 | P1 | AIF0 W2 registers during live view: `en`, `run`, `cuAdrs`, `size` at `0xF3002480` | confirm the 545,280-byte transfer and its DDR destination on hardware | `ro_page.c` single 4 KiB page `0xF3002000`, <= 256 B. `devmem_policy`: ALLOWED (verified on the a6400, E0755; first read on this body) |
 | P2 | IDT / cRAW2 word RAM `0xF3031160..0xF30317EC`, incl. `debug_out_phy_addr` `0xF30317CC/D0` | which W2 path is live (SDEV or debug out), canvas values | `ro_page.c` page `0xF3031000`. `devmem_policy`: ALLOWED (E0755) |
-| P3 | A few 256-byte samples of the W2 destination from P1, with a lens cap and then a white card | Bayer or YCbCr, bit depth, black level, before or after WB | DRAM is FORBIDDEN through `/dev/mem`. It needs a reader through an owning mapping: the LCC1 shared-block pattern, or ptrace of a process that maps it (E0298). Design that reader first, then ask |
+| P3 | A few 256-byte samples of the W2 destination from P1, with a lens cap and then a white card | confirm the YCbCr 4:2:2 layout seen in QEMU (section 2a) on hardware; low priority now | DRAM is FORBIDDEN through `/dev/mem`. It needs a reader through an owning mapping: the LCC1 shared-block pattern, or ptrace of a process that maps it (E0298). Design that reader first, then ask |
 | P4 | Live WB gain values (`job_YC` parameter block) and the live CC/EC state (CC double buffer `0x04488ED4`, record 31) | WB application point and the stock live state | process-memory read through the existing FilmSimulations or `im.elf` route. The addresses come from static work still to do |
 
 ## Reproduction

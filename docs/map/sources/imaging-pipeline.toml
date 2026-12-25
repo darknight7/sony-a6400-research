@@ -6692,7 +6692,14 @@ evidence = ["E2000001"]
 id = "C2000002"
 entities = ["img.raw-indicators", "img.cc-lut"]
 status = "inference"
-text = """A known log curve in 7RM4A EC record 31 (96 knots on a 13-bit linear input, exponents [3,3,4,4,3,3,3,4,3]) gives a luminance indicator accurate to about 0.01 EV above 1/32 of full scale, but not a per-channel RAW monitor; it needs the WB application point mapped, and a black-and-white LUT makes the stock R/G/B histogram identical because VDF measures after the 3D LUT. Per-channel histograms from the 640 x 426 W2 frame, if it is Bayer before WB, cost about 0.7-2.5 % of one Cortex-A5 core at 10 Hz with quad subsampling (5-19 cycles per pixel, from Codec10 C22), computed in av-cam and published to im.elf as LCC1 does."""
+text = """A known log curve in 7RM4A EC record 31 (96 knots on a 13-bit linear input, exponents [3,3,4,4,3,3,3,4,3]) gives a luminance indicator accurate to about 0.01 EV above 1/32 of full scale, but not a per-channel RAW monitor; it needs the WB application point mapped, and a black-and-white LUT makes the stock R/G/B histogram identical because VDF measures after the 3D LUT. Per-channel statistics on any 640 x 426 frame cost about 0.7-2.5 % of one Cortex-A5 core at 10 Hz with quad subsampling (5-19 cycles per pixel, from Codec10 C22), computed in av-cam and published to im.elf as LCC1 does; with stock settings the W2 frame is YCbCr (C2000003), so a per-channel RAW monitor needs a reprogrammed SDEV, at the cost of subject detection, or the OPD RAW block statistics."""
+evidence = ["E2000001"]
+
+[[claim]]
+id = "C2000003"
+entities = ["img.raw-indicators", "img.rcraw"]
+status = "verified-offline"
+text = """On ILCE-7RM4A 1.13 the SDEV block behind the 640 x 426 W2 frame (registers 0xF3021540..+0x44, setters SDEV_SetClampOffset_lower 0x63B7B7C4 and SDEV_SetSdevParam_lower 0x63B7B810, consumer Astra subject detection) applies a four-phase 14-bit black clamp, four WB gains (unit 0x100), an AE gain, a gamma mode and a signed 8-bit RGB-to-YC matrix. In QEMU live view the firmware writes clamp 512 on all phases, gamma mode 0 and the matrix [19 38 7; -11 -21 32; 32 -27 -5], which is BT.601 in Q6: the stock W2 frame is YCbCr, not Bayer."""
 evidence = ["E2000001"]
 
 [[frontier]]
@@ -6701,4 +6708,4 @@ title = "RAW-based histogram and clip monitor on ILCE-7RM4A"
 state = "open"
 entities = ["img.raw-indicators"]
 evidence = ["E2000001"]
-next = "With the owner's go-ahead per probe, read the AIF0 W2 and IDT pages during live view (P1, P2), then design an owned-mapping reader to sample the W2 frame (P3: Bayer or YCbCr, before or after WB). If Bayer, build an av-cam statistics hook publishing per-channel bins to the E3500015 HUD kit."
+next = "Desk: decode the NSX_OPD CC/EC RAW block statistics (per-channel sums, saturation counts) and the 0x29400-byte W0 output; test in Unicorn/QEMU whether SDEV accepts an identity matrix and unity WB and what Astra does with it. Camera (owner go-ahead per probe): P1/P2 register pages during live view."
