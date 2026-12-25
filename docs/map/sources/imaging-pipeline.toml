@@ -10,6 +10,7 @@ av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail 
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 records = [
+  "E2000001",
   "E0898:a6400",
   "E0897:a6400",
   "E0896:a6400",
@@ -6671,3 +6672,33 @@ entities = ["img.opengate-user-space-gates", "img.recording-paths"]
 status = "verified-offline"
 text = "The E0895 estimate for 3080 active lines is 3080 × 2160 / 3376 ≈ 1970.6 output rows. The separate Patch B v3 QEMU test used 177 sites and reported in_h=4016 and v_step_q12=6888. The 28-site 5.1K-Safe v2 configuration specifies 3840x2160 coded video with a 3840x2560 track header. The closed QEMU clip was HD. E0896 records the later 4K camera clip C0310.MP4."
 evidence = ["E0895:a6400", "E0896:a6400"]
+
+[[entity]]
+id = "img.raw-indicators"
+kind = "process"
+name = "RAW-based histogram, zebra and RGB clip monitor (ILCE-7RM4A study)"
+aliases = ["RAW histogram", "RAW zebra", "SDEV W2 640x426", "transparent picture style"]
+related = ["img.rcraw", "img.cc-lut", "img.ydet-histogram"]
+summary = "Sources of the stock histogram and zebra, the live-view SDEV/Astra W2 frame, and the two routes to RAW-based indicators (known display transform, upstream statistics) with their limits and cost."
+
+[[claim]]
+id = "C2000001"
+entities = ["img.raw-indicators", "img.rcraw"]
+status = "verified-offline"
+text = """On ILCE-7RM4A 1.13 the on-screen histogram is VDF::ExecuteHistogram on the VDF YUV input pin and the zebra is the VPH panel-output zebra, both after the color pipeline (static). In QEMU live view with stock firmware, S_SetFOPD, S_KickFOPD and the NSX_OPD PBL setup run once per FOPD cycle (47 hits in 182 s) and program AIF0 W2 on the SDEV branch with 0x85200 bytes = 640 x 426 x 2, one of the CalcSdevOutSize sizes; DCV::job_YC_CalcParam (WbgainR/G/B) and the IDT out_opd_cc/ec check run four times per cycle. Pixel content, format and destination are not emulated or known."""
+evidence = ["E2000001"]
+
+[[claim]]
+id = "C2000002"
+entities = ["img.raw-indicators", "img.cc-lut"]
+status = "inference"
+text = """A known log curve in 7RM4A EC record 31 (96 knots on a 13-bit linear input, exponents [3,3,4,4,3,3,3,4,3]) gives a luminance indicator accurate to about 0.01 EV above 1/32 of full scale, but not a per-channel RAW monitor; it needs the WB application point mapped, and a black-and-white LUT makes the stock R/G/B histogram identical because VDF measures after the 3D LUT. Per-channel histograms from the 640 x 426 W2 frame, if it is Bayer before WB, cost about 0.7-2.5 % of one Cortex-A5 core at 10 Hz with quad subsampling (5-19 cycles per pixel, from Codec10 C22), computed in av-cam and published to im.elf as LCC1 does."""
+evidence = ["E2000001"]
+
+[[frontier]]
+id = "F2000001"
+title = "RAW-based histogram and clip monitor on ILCE-7RM4A"
+state = "open"
+entities = ["img.raw-indicators"]
+evidence = ["E2000001"]
+next = "With the owner's go-ahead per probe, read the AIF0 W2 and IDT pages during live view (P1, P2), then design an owned-mapping reader to sample the W2 frame (P3: Bayer or YCbCr, before or after WB). If Bayer, build an av-cam statistics hook publishing per-channel bins to the E3500015 HUD kit."

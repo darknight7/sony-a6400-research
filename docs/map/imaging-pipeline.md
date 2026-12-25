@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 1 of 800 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 1 of 801 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -34,6 +34,12 @@ The evidence records are authoritative; follow the links before acting on a clai
 - **State:** `open`
 - **Next:** Disassemble ILCE-6400 av-cam.bin around 0x63A27374 (0xF3445300) and 0x63A27724 (0xF3445400) to map the ILCE-6400 .data template/dirty-flag addresses and add VPH CCM/1D-LUT register observability to qemu-a6400.
 - **Evidence:** [E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md)
+
+### <a id="f2000001"></a>F2000001 - RAW-based histogram and clip monitor on ILCE-7RM4A
+
+- **State:** `open`
+- **Next:** With the owner's go-ahead per probe, read the AIF0 W2 and IDT pages during live view (P1, P2), then design an owned-mapping reader to sample the W2 frame (P3: Bayer or YCbCr, before or after WB). If Bayer, build an av-cam statistics hook publishing per-channel bins to the E3500015 HUD kit.
+- **Evidence:** [E2000001](../evidence/2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md)
 
 ## Hazards (read before any camera run)
 
@@ -245,6 +251,7 @@ Current knowledge:
 - **C2667** `OFFLINE` Three original call sites reproduce signed calibration-row selection, overrides and Q8 blending. Two stock extracts each yield 2,204 selector returns and 2,463 published matrices per observation profile. ([E2667](../evidence/2667-avcam-photographic-matrix-row-selector.md))
 - **C2669** `OFFLINE` The registered photographic matrix publisher returns through its original epilogue and writes signed gain-scaled matrices in byte order. Each stock extraction reproduces 421 matrices across 44 valid configurations and 15 matrices across two diagnostics, with matching hook-free controls. ([E2669](../evidence/2669-avcam-photographic-matrix-set-publication.md))
 - **C8169** `OFFLINE` Three ZV-E10 2.02 grid calls target offset 0x539280 (VA 0x63AFF280). The axes, 405-node permutation and chroma tables match the ILCE-6400 2.00 updater. Both pairs of readers passed 1,286 cases per build in Unicorn. Mode selection and effects on camera pixels remain open. ([E0902](../evidence/0902-zve10-chroma-grid-entry-and-tables.md))
+- **C2000002** `INFERENCE` A known log curve in 7RM4A EC record 31 (96 knots on a 13-bit linear input, exponents [3,3,4,4,3,3,3,4,3]) gives a luminance indicator accurate to about 0.01 EV above 1/32 of full scale, but not a per-channel RAW monitor; it needs the WB application point mapped, and a black-and-white LUT makes the stock R/G/B histogram identical because VDF measures after the 3D LUT. Per-channel histograms from the 640 x 426 W2 frame, if it is Bayer before WB, cost about 0.7-2.5 % of one Cortex-A5 core at 10 Hz with quad subsampling (5-19 cycles per pixel, from Codec10 C22), computed in av-cam and published to im.elf as LCC1 does. ([E2000001](../evidence/2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md))
 
 Do not rely on:
 
@@ -1026,6 +1033,7 @@ Current knowledge:
 - **C5007** `OFFLINE` Seven-binary linked Unicorn execution (av-cam.bin + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko + utimer.ko + dmm.ko, stub_hits == []) closes five S2C tags (195 strings) to SPEC_READY: STAPLE (9 strings across 0x637749d0 and 0x63774bbe, including the 6-message DDL 0x009306cc MMU handle allocation/query/commit sequence 0x63d7eadc -> 0x63a737a0 using DmmConfig.bin unit 0x017b at PA 0x09916000), Staple (49 strings across all 8 functions 0x63774388..0x63775adc), CMR (22 strings across all 6 functions 0x63846814..0x6384b4d4), FACE (72 strings across all 26 functions 0x635ed550..0x637670a8), and Astra (43 strings across all 25 functions 0x638d21f0..0x63b1f678 including all 6 tbb cases 0..5 of 0x638d3fec -> 0x63b371bc -> 0x63db22f0), while promoting 44 S2C functions (all 3 DECOMPILED 0x63b1dc36/0x63b1e840/0x63b1e9c8, LOCATED 0x63b087d8, and 40 UNMAPPED including the final 9 Camera::Minna functions 0x6376de40..0x637725cc; 141/156 S2C functions SPEC_READY). ([E5007](../evidence/5007-avcam-s2c-staple-cmr-face-astra-and-isp-contracts.md), [E5005](../evidence/5005-avcam-s2c-seven-binary-adj-ccnr-cmp-fill-and-minna-contracts.md), [E2078](../evidence/2078-avcam-astra-distortion-entry-and-selector.md))
 - **C5008** `OFFLINE` Seven-binary linked Unicorn execution (av-cam.bin + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko + utimer.ko + dmm.ko, stub_hits == []) closes S2D tags SFRA (all 107 strings across all 50 functions 0x63a7d724..0x63a88758 on 90d515cf..., including ScalarInfraAsyncMain 0x63a81cb4 task initialization of all five ScalarInfra* .bss singletons + full msg_type == 2 CMD and msg_type != 2 CMP/unknown loop iterations on UIPC queue 0x0167046a) and SFR (all 32 live strings across 24 routines 0x63a7dbec..0x63a8e804 including split-vtable entries 0x63a8e4f8 and 0x63a8e758 and SDS async server loop 0x63a8e000 on 0x01670464, plus whole-image proof that 0x63f649d8 and 0x63f64a15 have zero references), and promotes all 35 remaining S2D functions (including split-prologue RCRAW entries 0x63b2c4fc, 0x63b31f44, 0x63b332d0, 0x63b3bd1c and ImolaEnc removech 0x639ce0e4 via grandparent ctor 0x639e0ce8) so S2D functions reach 95/95 = 100.00% SPEC_READY. ([E5008](../evidence/5008-avcam-s2d-sfr-sfra-and-complete-95-functions-closure.md), [E5006](../evidence/5006-avcam-s2d-seven-binary-ratecontrol-rcvmpr-seg-and-sfryc-contracts.md), [E1976](../evidence/1976-avcam-s2d-sfra-consumers.md), [E1978](../evidence/1978-avcam-s2d-sfr-consumers.md))
 - **C5009** `OFFLINE` Seven-binary linked Unicorn execution (stub_hits == []) closes the final three live S2D tags to SPEC_READY on 90d515cf...: IMLENCSTAT (all 26/26 strings across all 22 functions 0x639cdcc4..0x639d0e20 via ImolaEnc ctor 0x639e0ce8, DMM noncache 0x10994400 -> 0x309944c0 -> 0x30995400, and Imola doorbell MMIO 0xf3000000), RC (all 10/12 live indexed + 63/65 live core [RC] strings across all 146 functions 0x63a048ac..0x63a7e6f0 + whole-image zero-ref proof for 0x63f5c555, 0x63f5c582, and RC_Acquire 0x63ee51f2), and SFRS (all 209/209 strings across all 98 functions 0x63a7dc9c..0x63a91638 including 2- and 4-byte pre-push virtual prologues), bringing 100% of live S2D items (3/3 MMIO, 16/16 live tags, 95/95 functions) to SPEC_READY. ([E5009](../evidence/5009-avcam-s2d-imlencstat-rc-sfrs-complete-live-closure.md), [E5008](../evidence/5008-avcam-s2d-sfr-sfra-and-complete-95-functions-closure.md), [E1977](../evidence/1977-avcam-s2d-imlencstat-consumers.md), [E1979](../evidence/1979-avcam-s2d-sfrs-consumers.md), [E2184](../evidence/2184-avcam-s2d-rc-error-consumers.md))
+- **C2000001** `OFFLINE` On ILCE-7RM4A 1.13 the on-screen histogram is VDF::ExecuteHistogram on the VDF YUV input pin and the zebra is the VPH panel-output zebra, both after the color pipeline (static). In QEMU live view with stock firmware, S_SetFOPD, S_KickFOPD and the NSX_OPD PBL setup run once per FOPD cycle (47 hits in 182 s) and program AIF0 W2 on the SDEV branch with 0x85200 bytes = 640 x 426 x 2, one of the CalcSdevOutSize sizes; DCV::job_YC_CalcParam (WbgainR/G/B) and the IDT out_opd_cc/ec check run four times per cycle. Pixel content, format and destination are not emulated or known. ([E2000001](../evidence/2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md))
 
 ### <a id="app-android-spektrafilm"></a>CinemaHUD Android SpektraFilm engine (candidate)
 
@@ -1821,7 +1829,22 @@ Current knowledge:
 
 Related: [Open Gate user-space recording gates and XAVC S muxer](#img-opengate-user-space-gates)
 
-## Record index (800 files)
+### <a id="img-raw-indicators"></a>RAW-based histogram, zebra and RGB clip monitor (ILCE-7RM4A study)
+
+`img.raw-indicators` | process
+
+Sources of the stock histogram and zebra, the live-view SDEV/Astra W2 frame, and the two routes to RAW-based indicators (known display transform, upstream statistics) with their limits and cost.
+
+Aliases: `RAW histogram`, `RAW zebra`, `SDEV W2 640x426`, `transparent picture style`
+
+Current knowledge:
+
+- **C2000001** `OFFLINE` On ILCE-7RM4A 1.13 the on-screen histogram is VDF::ExecuteHistogram on the VDF YUV input pin and the zebra is the VPH panel-output zebra, both after the color pipeline (static). In QEMU live view with stock firmware, S_SetFOPD, S_KickFOPD and the NSX_OPD PBL setup run once per FOPD cycle (47 hits in 182 s) and program AIF0 W2 on the SDEV branch with 0x85200 bytes = 640 x 426 x 2, one of the CalcSdevOutSize sizes; DCV::job_YC_CalcParam (WbgainR/G/B) and the IDT out_opd_cc/ec check run four times per cycle. Pixel content, format and destination are not emulated or known. ([E2000001](../evidence/2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md))
+- **C2000002** `INFERENCE` A known log curve in 7RM4A EC record 31 (96 knots on a 13-bit linear input, exponents [3,3,4,4,3,3,3,4,3]) gives a luminance indicator accurate to about 0.01 EV above 1/32 of full scale, but not a per-channel RAW monitor; it needs the WB application point mapped, and a black-and-white LUT makes the stock R/G/B histogram identical because VDF measures after the 3D LUT. Per-channel histograms from the 640 x 426 W2 frame, if it is Bayer before WB, cost about 0.7-2.5 % of one Cortex-A5 core at 10 Hz with quad subsampling (5-19 cycles per pixel, from Codec10 C22), computed in av-cam and published to im.elf as LCC1 does. ([E2000001](../evidence/2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md))
+
+Related: [RCRAW block (0xF3031xxx) and its probes](#img-rcraw), [av-cam CC 3D LUT, color matrix and EC gamma](#img-cc-lut), [YDET luminance histogram](#img-ydet-histogram)
+
+## Record index (801 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2006,6 +2029,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1997](../evidence/1997-avcam-capture-exposure-split-and-residual.md) |  | Capture exposure components and signed residual |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected project SQLite index. Set PACKET to the directory holding both scripts. Run from the checkout root with independently extracted inputs. |
 | [E1998](../evidence/1998-avcam-astra-output-size-and-geometry-transfer.md) |  | Astra output size and geometry transfer |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row index assigns the unique 504-byte prologue `0x63b1e5f4`… / Run from the repository root with pinned main `e888e0ba`. Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected first-party index with xrefs. Set `PACKET` to the directory containing both scripts. E9105 concerns a… |
 | [E2000](../evidence/2000-avcam-capture-exposure-reference-predicate.md) |  | Capture exposure reference predicate |  | The corrected index gives the predicate one 56-byte S9R row. Its index span extends beyond the last reachable return at `0x63db5774`; / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected stock project index. Set PACKET to the directory containing both scripts, then run from the repository root. |
+| [E2000001](../evidence/2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md) | 2026-12-25 | RAW-based histogram, zebra and RGB monitor on the ILCE-7RM4A: what the live-view pipeline already provides |  |  |
 | [E2001](../evidence/2001-avcam-panorama-callback-registration-and-consumers.md) |  | Panorama callback arguments and saved-result consumers |  |  |
 | [E2002](../evidence/2002-avcam-photo-geometry-selection-scaling-and-clipping.md) |  | Photo geometry selection, scaling and clipping |  | The stock ILCE-6400 v2.00 ORIL image contains 16,674,456 bytes at `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected SQLite index places these three exact Thumb en… / Place the accompanying scripts together under `PACKET`. Run from the repository root with Python, Unicorn 2.1.4 and Capstone 5.0.7. Supply two local original extractions and the corrected SQLite index. Membership default… |
 | [E2003](../evidence/2003-avcam-panorama-row-overlap-and-allowance.md) |  | Panorama row overlap and allowance |  | The corrected index assigns both exact prologues to S9R. The membership audit checked merged main `dbc5b7e5`, #412, #419 and #421, including the merged exact leaf ledger. E1996 references `0x63d2a1a2` only as the exclusi… / Place the two scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected index. Optional revisions after the index add local overlap checks. |

@@ -2255,7 +2255,8 @@
         "C2666",
         "C2667",
         "C2669",
-        "C8169"
+        "C8169",
+        "C2000002"
       ],
       "inactive_claims": [
         "C7940"
@@ -3097,7 +3098,8 @@
         "C5006",
         "C5007",
         "C5008",
-        "C5009"
+        "C5009",
+        "C2000001"
       ],
       "inactive_claims": []
     },
@@ -4056,6 +4058,24 @@
       "anchor": "imaging-pipeline.md#img-mpr-metadata-imports",
       "active_claims": [
         "C8160"
+      ],
+      "inactive_claims": []
+    },
+    "img.raw-indicators": {
+      "area": "imaging-pipeline",
+      "name": "RAW-based histogram, zebra and RGB clip monitor (ILCE-7RM4A study)",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "RAW histogram",
+        "RAW zebra",
+        "SDEV W2 640x426",
+        "transparent picture style"
+      ],
+      "anchor": "imaging-pipeline.md#img-raw-indicators",
+      "active_claims": [
+        "C2000001",
+        "C2000002"
       ],
       "inactive_claims": []
     },
@@ -28753,6 +28773,28 @@
         "id": "C231",
         "file": "2000-avcam-capture-exposure-reference-predicate.md",
         "status": "verified-offline"
+      }
+    ],
+    "E2000001": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000001",
+        "file": "2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000002",
+        "file": "2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md",
+        "status": "inference"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "frontier",
+        "id": "F2000001",
+        "file": "2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md"
       }
     ],
     "E2001": [
@@ -67678,6 +67720,9 @@
     "2000-avcam-capture-exposure-reference-predicate.md": [
       "imaging-pipeline",
       "qemu-a6400"
+    ],
+    "2000001-ilce-7rm4a-raw-based-histogram-zebra-and-rgb-monitor-feasibility.md": [
+      "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [
       "imaging-pipeline",
