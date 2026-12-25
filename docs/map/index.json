@@ -3102,7 +3102,9 @@
         "C5009",
         "C2000001",
         "C2000003",
-        "C2000004"
+        "C2000004",
+        "C2000007",
+        "C2000009"
       ],
       "inactive_claims": []
     },
@@ -4082,7 +4084,10 @@
         "C2000003",
         "C2000004",
         "C2000005",
-        "C2000006"
+        "C2000006",
+        "C2000007",
+        "C2000008",
+        "C2000009"
       ],
       "inactive_claims": []
     },
@@ -28838,6 +28843,35 @@
         "kind": "frontier",
         "id": "F2000001",
         "file": "2000002-ilce-7rm4a-rcraw-live-frame-ydet-and-wb-stage-for-raw-indicators.md"
+      }
+    ],
+    "E2000003": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000007",
+        "file": "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000008",
+        "file": "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000009",
+        "file": "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md",
+        "status": "inference"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "frontier",
+        "id": "F2000001",
+        "file": "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md"
       }
     ],
     "E2001": [
@@ -67768,6 +67802,9 @@
       "imaging-pipeline"
     ],
     "2000002-ilce-7rm4a-rcraw-live-frame-ydet-and-wb-stage-for-raw-indicators.md": [
+      "imaging-pipeline"
+    ],
+    "2000003-ilce-7rm4a-rcraw-statistics-hook-points-cfa-order-and-emulator-test.md": [
       "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [

@@ -10,6 +10,7 @@ av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail 
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 records = [
+  "E2000003",
   "E2000002",
   "E2000001",
   "E0898:a6400",
@@ -6724,10 +6725,31 @@ status = "inference"
 text = """A hand-encoded A32 RGGB 256-bin histogram loop, checked against a reference in Unicorn on a 352 x 240 frame, executes 5.00 instructions per pixel; at 1.5-3 cycles per instruction on the 520 MHz Cortex-A5 that is 1.2-2.4 ms per RCRAW frame, 1.2-2.4 % of one core at 10 Hz. Statistics from the RCRAW frame in an av-cam hook are therefore the most promising route to per-channel RAW indicators; the known-transform route gives a luminance indicator only."""
 evidence = ["E2000002"]
 
+[[claim]]
+id = "C2000007"
+entities = ["img.raw-indicators", "img.rcraw"]
+status = "verified-offline"
+text = """In ILCE-7RM4A 1.13 stills live view (QEMU) one FOPD cycle spans five VD frames: store_opd (0x638276D8) runs on the frame task (tid 04) every VD, and the kick on tid 01 runs the NSX PBL setup (0x63788DC8) once per cycle with the W0 destination at [r0+0x1C] and size at [r0+0x14]; in 169 kicks the size was always 0x29400 and the destination alternated between 0xFE413E80 and 0xFE442E80. An entry hook on the PBL setup (buffer being filled) plus an entry hook on store_opd (per-frame slice of the other, complete buffer) gives a read-only statistics pipeline without any completion callback; the AsyncFOPD W callback, the IDT handler and the AIF end check do not run in live view."""
+evidence = ["E2000003"]
+
+[[claim]]
+id = "C2000008"
+entities = ["img.raw-indicators"]
+status = "verified-offline"
+text = """A 1,292-byte Cortex-A5 Thumb-2 blob (trampolines plus freestanding C) installed in av-cam free tail RAM (VA 0x64700000, state 0x64710000, below LCC1) with 8-byte patches at 0x63788DC8 and 0x638276D8 ran inside the stock ILCE-7RM4A firmware in QEMU for 120 s: 168 frames published, 0 dropped, 0 rejected kicks, each result equal to the reference of the buffer filled by the previous kick (synthetic RGGB mosaics, since QEMU does not fill W0), live view unchanged. It writes only its own memory and reads only the two RCRAW buffers and the PBL block. Unicorn measures 8.77 instructions per sample (per-phase linear bins, maxima, clip counts and clip map), about 0.83 M instructions per frame, estimated 3-6 % of one 520 MHz core at 12 FOPD cycles per second; camera timing, cache effects and stack headroom are not measured."""
+evidence = ["E2000003"]
+
+[[claim]]
+id = "C2000009"
+entities = ["img.raw-indicators", "img.rcraw"]
+status = "inference"
+text = """The RCRAW output is a 2 x 2 mosaic with the CFA phase of the readout at the window origin (0, 0); with phase-preserving crops, the RGGB order of the body's raw files and the SDEV WB gains (phase 0 0x189, phases 1/2 0x100, phase 3 0x155) the likely order is RGGB, but the live-view readout origin is not proven. The hook makes this a configuration word: a run-time diagonal test identifies the G pair, and R against B is fixed once with a coloured card or the firmware WB gains."""
+evidence = ["E2000003"]
+
 [[frontier]]
 id = "F2000001"
 title = "RAW-based histogram and clip monitor on ILCE-7RM4A"
 state = "open"
 entities = ["img.raw-indicators"]
-evidence = ["E2000001", "E2000002"]
-next = "Desk: identify the remaining RCRAW words and the output CFA order, find the W0 completion callback as a hook point, prove an av-cam statistics hook in Unicorn. Camera (owner go-ahead per probe): AIF0 W0/W2 and IDT pages in stills live view; frame sampling only through a test mod."
+evidence = ["E2000001", "E2000002", "E2000003"]
+next = "Desk: identify the remaining RCRAW words (32, 307, 0x8CC), map the tid 04 stack size, design the im.elf SHM and HUD drawing. Camera (owner go-ahead per step): a kick-only test mod to confirm cadence and buffer alternation, then the statistics mod with a red/blue card to fix the R/B phase. Mod code goes to prism-loader/prism-mods only with the owner's go-ahead."
