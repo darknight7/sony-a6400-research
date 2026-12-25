@@ -10886,7 +10886,9 @@
         "C3500016",
         "C3500017",
         "C3500018",
-        "C3500019"
+        "C3500019",
+        "C3500020",
+        "C3500021"
       ],
       "inactive_claims": []
     },
@@ -41908,6 +41910,22 @@
         "status": "verified-offline"
       }
     ],
+    "E3500015": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500020",
+        "file": "3500015-uxcscn-hud-kit-live-text-and-blink-in-two-disp-states.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500021",
+        "file": "3500015-uxcscn-hud-kit-live-text-and-blink-in-two-disp-states.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3600001": [
       {
         "area": "vcdcodec",
@@ -70886,6 +70904,9 @@
       "uxcscn"
     ],
     "3500014-uxcscn-hud-mod-single-record-mapping-and-toggle-time-scan.md": [
+      "uxcscn"
+    ],
+    "3500015-uxcscn-hud-kit-live-text-and-blink-in-two-disp-states.md": [
       "uxcscn"
     ],
     "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md": [

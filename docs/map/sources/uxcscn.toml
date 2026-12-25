@@ -37,6 +37,7 @@ records = [
   "E3500012",
   "E3500013",
   "E3500014",
+  "E3500015",
 ]
 deep_reviewed = [
   "E0511",
@@ -546,3 +547,35 @@ first getRecord build after ON costs 0.06-0.10 ms (v3, scanning in the build:
 1.5-6 ms). The per-call hook cost stays +5 instructions. The camera cost is a bound
 (about 46 us per DISP press at about 520 MHz), not a measurement."""
 evidence = ["E3500014"]
+
+[[claim]]
+id = "C3500020"
+entities = ["uxcscn.scene-record-loader"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13, stock /usr), an SMOD v2 mod built on a local HUD kit
+adds three PAS_LabelCustom text elements to two DISP states (no display info 0x7e008027 and
+all info 0x7e008026, each with its own position) and drives them at run time on the UI
+thread from an entry hook on libObj +0x626ef8 (widget-timer processing): GEN_Label::
+setTextDirect changes the text of the live labels, GEN_Label::startBlink/stopBlink show the
+firmware's own blinking above a threshold, and the elements are found again after every
+rebuild (15 resolutions over 5 substituted builds in run hk6, new widget IDs each time).
+Six 12-byte hooks: getRecord, and slots 32 and 35 of both generated layout classes (vtables
+0x9f70e0 and 0x9f72f0). OFF removes the elements at the next rebuild and ON restores them,
+reusing both record mappings; no exception. The text is readable on the QEMU test pattern
+without a background. Not run on hardware."""
+evidence = ["E3500015"]
+
+[[claim]]
+id = "C3500021"
+entities = ["uxcscn.scene-record-loader"]
+status = "verified-offline"
+text = """On ILCE-7RM4A 1.13, a widget can be found by its scene instance hash through the
+static libObj WidgetLayouter::getWidget(group, layout, instance, ErrorCode&) (+0x5fd38e),
+which LayoutConverter::getWidget (+0x5fba58) calls with the results of the layout object's
+vtable slots 2 and 3 (0xcd53a632 with 0x421d6f27 for LayoutST_NORMAL_INFO_OFF_LR, with
+0xf84c57e5 for LayoutST_NORMAL_WITH_INFO_LR). It returns NULL with error 2 or 3 when the
+group or layout is not active, and error 8 for an instance that the layout's slot 35 does
+not know: in QEMU the elements added by E3500012-style records are found only with a
+slot-35 hook, which the layout build itself never calls. PAS_LabelCustom widgets do not
+hold the instance at +0x144 (that field was seen on LayoutMaster objects only)."""
+evidence = ["E3500015"]
