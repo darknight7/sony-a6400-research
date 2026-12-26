@@ -3104,7 +3104,9 @@
         "C2000003",
         "C2000004",
         "C2000007",
-        "C2000009"
+        "C2000009",
+        "C2000010",
+        "C2000011"
       ],
       "inactive_claims": []
     },
@@ -4087,7 +4089,9 @@
         "C2000006",
         "C2000007",
         "C2000008",
-        "C2000009"
+        "C2000009",
+        "C2000010",
+        "C2000011"
       ],
       "inactive_claims": []
     },
@@ -28877,9 +28881,31 @@
     "E2000004": [
       {
         "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000010",
+        "file": "2000004-ilce-7rm4a-rcraw-phase1-pointer-hook-and-cadence-counter.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
         "kind": "frontier",
         "id": "F2000001",
         "file": "2000004-ilce-7rm4a-rcraw-phase1-pointer-hook-and-cadence-counter.md"
+      }
+    ],
+    "E2000005": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000011",
+        "file": "2000005-ilce-7rm4a-rcraw-phase1-usb-ram-only-kit-and-camera-procedure.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "frontier",
+        "id": "F2000001",
+        "file": "2000005-ilce-7rm4a-rcraw-phase1-usb-ram-only-kit-and-camera-procedure.md"
       }
     ],
     "E2001": [
@@ -67816,6 +67842,9 @@
       "imaging-pipeline"
     ],
     "2000004-ilce-7rm4a-rcraw-phase1-pointer-hook-and-cadence-counter.md": [
+      "imaging-pipeline"
+    ],
+    "2000005-ilce-7rm4a-rcraw-phase1-usb-ram-only-kit-and-camera-procedure.md": [
       "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [

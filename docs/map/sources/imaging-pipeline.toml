@@ -12,6 +12,7 @@ reviewed = "2026-12-01"
 records = [
   "E2000003",
   "E2000004",
+  "E2000005",
   "E2000002",
   "E2000001",
   "E0898:a6400",
@@ -6747,17 +6748,24 @@ status = "inference"
 text = """The RCRAW output is a 2 x 2 mosaic with the CFA phase of the readout at the window origin (0, 0); with phase-preserving crops, the RGGB order of the body's raw files and the SDEV WB gains (phase 0 0x189, phases 1/2 0x100, phase 3 0x155) the likely order is RGGB, but the live-view readout origin is not proven. The hook makes this a configuration word: a run-time diagonal test identifies the G pair, and R against B is fixed once with a coloured card or the firmware WB gains."""
 evidence = ["E2000003"]
 
-[[claims]]
+[[claim]]
 id = "C2000010"
 entities = ["img.raw-indicators", "img.rcraw"]
-status = "emulator"
+status = "verified-offline"
 text = """A once-per-VD-frame hook on the store_opd path can be installed on the ILCE-7RM4A 1.13 with one aligned pointer write and no av-cam code change: GOT slot +0x5658 (VA 0x6467FB74, stock 0x63D4EE41), whose only reader is the poster 0x63826CD4, which reloads it on every post. In QEMU a 216-byte counter installed this way saw 333 frames in 60 s with the W0 word 0x644ABDD4 changing every 4 frames in strict A/B alternation, matched the programmed PBL destination at every kick, left live view pixel-identical to a stock run, and stopped being called once the slot was restored. Not run on a camera."""
 evidence = ["E2000004"]
+
+[[claim]]
+id = "C2000011"
+entities = ["img.raw-indicators", "img.rcraw"]
+status = "verified-offline"
+text = """The phase 1 counter of C2000010 can be driven on the ILCE-7RM4A 1.13 by a self-contained 17,152-byte libJit.so for the E0900 USB route: the unmodified ram_kit_ilce7m3.c constructor starts a root launcher that runs rs1_ctl check on its own and install, status, disable or uninstall only on sequence-numbered host requests, without the Mod Loader. In QEMU, on the camera's kernel, the ARM rs1_ctl completed check, install, status, disable and uninstall through /dev/mem without O_SYNC (337 and 611 frames, W0 word change every 4 frames, 0 bad). The constructor was fired with LD_PRELOAD; the USB transport and cache behaviour are not emulated. Not run on a camera."""
+evidence = ["E2000005"]
 
 [[frontier]]
 id = "F2000001"
 title = "RAW-based histogram and clip monitor on ILCE-7RM4A"
 state = "open"
 entities = ["img.raw-indicators"]
-evidence = ["E2000001", "E2000002", "E2000003", "E2000004"]
-next = "Camera (owner go-ahead per step, including the cacheable /dev/mem write deviation and the 23 per-address GO pages): phase 1 counter via the RAM-only route (rs1_ctl check, install, status, uninstall, battery pull) to confirm cadence, W0-word stability and free tail RAM; then phase 2 statistics through the same pointer hook, then a red/blue card to fix the R/B phase. Desk: remaining RCRAW words (32, 307, 0x8CC), the frame task stack size, the im.elf SHM and HUD drawing. Mod code goes to prism-loader/prism-mods only with the owner's go-ahead."
+evidence = ["E2000001", "E2000002", "E2000003", "E2000004", "E2000005"]
+next = "Camera (owner go-ahead per step, and for the transient libJit.so flash write): run the E2000005 section 4 procedure (probe, check, install, status, uninstall, battery pull) to confirm cadence, W0-word stability and free tail RAM; then phase 2 statistics through the same pointer hook, then a red/blue card to fix the R/B phase. Desk: remaining RCRAW words (32, 307, 0x8CC), the frame task stack size, the im.elf SHM and HUD drawing. Mod code goes to prism-loader/prism-mods only with the owner's go-ahead."
